@@ -1,0 +1,247 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Document ID: userId
+    // Fields:
+    //   - name: string (required)
+    //   - email: string (required, email format)
+    //   - role: string (required, enum: admin, student, moderator)
+    //
+    // Collection: payments
+    // Document ID: paymentId
+    // Fields:
+    //   - student_id: string (required)
+    //   - amount: number (required)
+    //   - date: string (required, date format)
+    //   - type: string (required)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+       return request.auth != null;
+    }
+
+    function isOwner(userId) {
+       return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isModerator() {
+      return isAuthenticated() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'moderator';
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+          (request.auth.token.email == "mdabudarda2012@gmail.com" && request.auth.token.email_verified == true) ||
+          (request.auth.token.email == "contact.jabermathcare@gmail.com" && request.auth.token.email_verified == true) ||
+          (request.auth.token.email == "jabermathcare@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin() || isModerator();
+      allow create: if isAuthenticated() || isAdmin() || isModerator();
+      allow update: if isOwner(userId) || isAdmin() || isModerator();
+      allow delete: if isAdmin();
+    }
+
+    match /students/{studentId} {
+      allow read: if isAdmin() || isModerator() || isOwner(studentId);
+      allow create, update: if isAdmin() || isModerator();
+      allow delete: if isAdmin();
+    }
+
+    match /moderators/{moderatorId} {
+      allow read: if isAdmin() || isModerator();
+      allow write: if isAdmin();
+    }
+
+    match /payments/{paymentId} {
+      allow read: if isAdmin() || isModerator() || (isAuthenticated() && resource.data.student_id == request.auth.uid);
+      allow create, update: if isAdmin() || isModerator();
+      allow delete: if isAdmin();
+    }
+
+    match /settings/{settingId} {
+      allow read: if true;
+      allow create, update: if isAdmin() || isModerator();
+      allow delete: if isAdmin();
+    }
+
+    match /notices/{noticeId} {
+      allow read: if true;
+      allow create, update: if isAdmin() || isModerator();
+      allow delete: if isAdmin();
+    }
+
+    match /reviews/{reviewId} {
+      allow read: if true;
+      allow create: if isAuthenticated();
+      allow update: if isAdmin() || isModerator();
+      allow delete: if isAdmin();
+    }
+
+    match /exams/{examId} {
+      allow read: if true;
+      allow create, update: if isAdmin() || isModerator();
+      allow delete: if isAdmin();
+    }
+
+    match /results/{resultId} {
+      allow read: if true;
+      allow create, update: if isAdmin() || isModerator();
+      allow delete: if isAdmin();
+    }
+
+    match /attendance/{attendanceId} {
+      allow read: if isAuthenticated() || isModerator();
+      allow create, update: if isAdmin() || isModerator();
+      allow delete: if isAdmin();
+    }
+
+    match /enrollments/{enrollmentId} {
+      allow read: if isAuthenticated() || isModerator();
+      allow create: if true;
+      allow update: if isAdmin() || isModerator();
+      allow delete: if isAdmin();
+    }
+
+    match /study_materials/{materialId} {
+      allow read: if true;
+      allow create, update: if isAdmin() || isModerator();
+      allow delete: if isAdmin();
+    }
+
+    match /degrees/{degreeId} {
+      allow read: if true;
+      allow create, update: if isAdmin() || isModerator();
+      allow delete: if isAdmin();
+    }
+
+    match /live_chat_messages/{messageId} {
+      allow read, create: if isAuthenticated();
+      allow update: if isAdmin() || isModerator();
+      allow delete: if isAdmin();
+    }
+
+    match /live-chat-messages/{messageId} {
+      allow read, create: if isAuthenticated();
+      allow update: if isAdmin() || isModerator();
+      allow delete: if isAdmin();
+    }
+
+    match /live-polls/{pollId} {
+      allow read: if isAuthenticated();
+      allow create, delete: if isAdmin() || isModerator();
+      allow update: if isAuthenticated();
+    }
+
+    match /live-reactions/{reactionId} {
+      allow read, create: if isAuthenticated();
+      allow delete: if isAdmin() || isModerator();
+    }
+
+    match /live-participants/{participantId} {
+      allow read, create, update, delete: if isAuthenticated();
+    }
+
+    match /live-classes/{classId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin() || isModerator();
+    }
+
+    match /batches/{batchId} {
+      allow read: if true;
+      allow create, update: if isAdmin() || isModerator();
+      allow delete: if isAdmin();
+    }
+
+    match /programs/{programId} {
+      allow read: if true;
+      allow create, update: if isAdmin() || isModerator();
+      allow delete: if isAdmin();
+    }
+
+    match /courses/{courseId} {
+      allow read: if true;
+      allow create, update: if isAdmin() || isModerator();
+      allow delete: if isAdmin();
+    }
+
+    match /web_recorded_classes/{classId} {
+      allow read: if true;
+      allow create, update: if isAdmin() || isModerator();
+      allow delete: if isAdmin();
+    }
+
+    match /web_class_schedules/{scheduleId} {
+      allow read: if true;
+      allow create, update: if isAdmin() || isModerator();
+      allow delete: if isAdmin();
+    }
+
+    match /gallery/{galleryId} {
+      allow read: if true;
+      allow create, update: if isAdmin() || isModerator();
+      allow delete: if isAdmin();
+    }
+
+    match /messages/{messageId} {
+      allow read: if isAdmin() || isModerator();
+      allow create: if true;
+      allow update: if isAdmin() || isModerator();
+      allow delete: if isAdmin();
+    }
+
+    match /chapters/{chapterId} {
+      allow read: if true;
+      allow create, update: if isAdmin() || isModerator();
+      allow delete: if isAdmin();
+    }
+
+    match /live_classes/{classId} {
+      allow read: if true;
+      allow create, update: if isAdmin() || isModerator();
+      allow delete: if isAdmin();
+    }
+
+    match /routines/{routineId} {
+      allow read: if true;
+      allow create, update: if isAdmin() || isModerator();
+      allow delete: if isAdmin();
+    }
+
+    match /resources/{resourceId} {
+      allow read: if true;
+      allow create, update: if isAdmin() || isModerator();
+      allow delete: if isAdmin();
+    }
+
+    match /video_classes/{classId} {
+      allow read: if true;
+      allow create, update: if isAdmin() || isModerator();
+      allow delete: if isAdmin();
+    }
+
+    match /class_slides/{slideId} {
+      allow read: if true;
+      allow create, update: if isAdmin() || isModerator();
+      allow delete: if isAdmin();
+    }
+  }
+}

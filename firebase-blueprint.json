@@ -1,0 +1,77 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Represents a user in the system.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "role": { "type": "string", "enum": ["admin", "student", "moderator"] },
+        "status": { "type": "string" }
+      },
+      "required": ["name", "email", "role"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Represents a payment record.",
+      "type": "object",
+      "properties": {
+        "student_id": { "type": "string" },
+        "amount": { "type": "number" },
+        "date": { "type": "string", "format": "date" },
+        "type": { "type": "string" }
+      },
+      "required": ["student_id", "amount", "date", "type"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "User" },
+      "description": "User profiles."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "Payment" },
+      "description": "Payment records."
+    },
+    "/settings/{settingId}": {
+      "description": "Site settings."
+    },
+    "/notices/{noticeId}": {
+      "description": "Public notices."
+    },
+    "/reviews/{reviewId}": {
+      "description": "Student reviews."
+    },
+    "/exams/{examId}": {
+      "description": "Exam schedules."
+    },
+    "/results/{resultId}": {
+      "description": "Exam results."
+    },
+    "/attendance/{attendanceId}": {
+      "description": "Student attendance."
+    },
+    "/enrollments/{enrollmentId}": {
+      "description": "Course enrollments."
+    },
+    "/study_materials/{materialId}": {
+      "description": "Study materials."
+    },
+    "/degrees/{degreeId}": {
+      "description": "Academic degrees."
+    },
+    "/live_chat_messages/{messageId}": {
+      "description": "Live chat messages."
+    },
+    "/live-polls/{pollId}": {
+      "description": "Live class polls."
+    },
+    "/live-reactions/{reactionId}": {
+      "description": "Live class reactions."
+    },
+    "/live-participants/{participantId}": {
+      "description": "Live class participants."
+    }
+  }
+}
